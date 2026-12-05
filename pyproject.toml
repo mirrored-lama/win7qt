@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "win7qt"
+version = "0.1.0"
+description = "Classic Windows 7 Aero UI shell for PySide6"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+authors = [{name = "mirrored-lama"}]
+keywords = ["pyside6", "qt", "windows7", "win7", "aero", "retro", "gui", "theme"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: User Interfaces",
+]
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.5"]
+
+[project.urls]
+Homepage = "https://github.com/mirrored-lama/win7qt"
+Repository = "https://github.com/mirrored-lama/win7qt"
+Issues = "https://github.com/mirrored-lama/win7qt/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["win7qt*"]
