@@ -13,7 +13,7 @@ from .theme import (
     make_win7_icon,
     make_win7_palette,
 )
-from .window import Win7TitleBar, Win7Window, draw_win7_frame, run
+from .window import Win7TitleBar, Win7Window, draw_win7_frame, run, wrap
 
 __all__ = [
     "Win7Dialog",
@@ -31,4 +31,5 @@ __all__ = [
     "make_win7_palette",
     "run",
     "warning",
+    "wrap",
 ]

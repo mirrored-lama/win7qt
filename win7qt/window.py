@@ -8,10 +8,12 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMainWindow,
     QMenuBar,
     QPushButton,
     QScrollArea,
     QSizeGrip,
+    QStatusBar,
     QVBoxLayout,
     QWidget,
 )
@@ -52,11 +54,17 @@ def draw_win7_frame(widget: QWidget):
         p.setPen(Qt.PenStyle.NoPen)
         p.drawRoundedRect(QRectF(0.5, 0.5, w - 1.0, h - 1.0), 6.0, 6.0)
 
-        # Subtle diagonal Aero glass reflection streaks
-        p.setBrush(QColor(255, 255, 255, 38))
-        p.drawPolygon(QPolygon([QPoint(int(w * 0.10), 0), QPoint(int(w * 0.24), 0), QPoint(int(w * 0.10), h), QPoint(0, h)]))
-        p.setBrush(QColor(255, 255, 255, 22))
-        p.drawPolygon(QPolygon([QPoint(int(w * 0.30), 0), QPoint(int(w * 0.37), 0), QPoint(int(w * 0.23), h), QPoint(int(w * 0.16), h)]))
+        # Feathered diagonal Aero glass reflection (softly fades in/out like real Win7 aero.msstyles)
+        sheen = QLinearGradient(w * 0.04, 0, w * 0.56, h * 0.35)
+        sheen.setColorAt(0.00, QColor(255, 255, 255, 0))
+        sheen.setColorAt(0.18, QColor(255, 255, 255, 0))
+        sheen.setColorAt(0.32, QColor(255, 255, 255, 38))
+        sheen.setColorAt(0.48, QColor(255, 255, 255, 6))
+        sheen.setColorAt(0.62, QColor(255, 255, 255, 24))
+        sheen.setColorAt(0.78, QColor(255, 255, 255, 0))
+        sheen.setColorAt(1.00, QColor(255, 255, 255, 0))
+        p.setBrush(sheen)
+        p.drawRoundedRect(QRectF(0.5, 0.5, w - 1.0, h - 1.0), 6.0, 6.0)
 
         # Keep the inner client area (below title bar) 100% solid opaque (8px Aero glass border on sides & bottom)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
@@ -260,8 +268,8 @@ class Win7TitleBar(QFrame):
         lbl_rect = self.title_lbl.geometry()
         cx = lbl_rect.x() + text_w / 2.0
         cy = lbl_rect.center().y()
-        rx = max(40.0, text_w * 0.65)
-        ry = max(12.0, lbl_rect.height() * 0.9)
+        rx = max(55.0, text_w * 0.85)
+        ry = max(18.0, lbl_rect.height() * 1.4)
 
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
@@ -269,9 +277,10 @@ class Win7TitleBar(QFrame):
         p.translate(cx, cy)
         p.scale(rx, ry)
         glow = QRadialGradient(0.0, 0.0, 1.0)
-        glow.setColorAt(0.0, QColor(255, 255, 255, 210))
-        glow.setColorAt(0.55, QColor(255, 255, 255, 130))
-        glow.setColorAt(1.0, QColor(255, 255, 255, 0))
+        glow.setColorAt(0.00, QColor(255, 255, 255, 135))
+        glow.setColorAt(0.45, QColor(255, 255, 255, 70))
+        glow.setColorAt(0.80, QColor(255, 255, 255, 18))
+        glow.setColorAt(1.00, QColor(255, 255, 255, 0))
         p.setBrush(glow)
         p.setPen(Qt.PenStyle.NoPen)
         p.drawEllipse(QRectF(-1.0, -1.0, 2.0, 2.0))
@@ -358,10 +367,10 @@ class Win7Window(QWidget):
             self.scroll_area = None
             self.outer.addWidget(self.body, 1)
 
-        status_frame = QFrame()
-        status_frame.setObjectName("Win7StatusBar")
-        status_frame.setStyleSheet("#Win7StatusBar { background-color: #F0F0F0; border-top: 1px solid #D4D4D4; }")
-        status_row = QHBoxLayout(status_frame)
+        self.status_frame = QFrame()
+        self.status_frame.setObjectName("Win7StatusBar")
+        self.status_frame.setStyleSheet("#Win7StatusBar { background-color: #F0F0F0; border-top: 1px solid #D4D4D4; }")
+        status_row = QHBoxLayout(self.status_frame)
         status_row.setContentsMargins(6, 2, 2, 2)
         status_row.setSpacing(6)
 
@@ -372,7 +381,7 @@ class Win7Window(QWidget):
         status_row.addWidget(self.brand_lbl)
         if resizable:
             status_row.addWidget(QSizeGrip(self))
-        self.outer.addWidget(status_frame)
+        self.outer.addWidget(self.status_frame)
 
     def _edge_at(self, pos: QPoint) -> Qt.Edge:
         margin = 6
@@ -433,6 +442,47 @@ class Win7Window(QWidget):
 
     def paintEvent(self, event):
         draw_win7_frame(self)
+
+
+def wrap(
+    widget: QWidget,
+    *,
+    title: str | None = None,
+    brand: str = "Win7 Aero",
+    resizable: bool = True,
+    scrollable: bool = False,
+    aero_glass: bool = True,
+    show_status_bar: bool | None = None,
+) -> Win7Window:
+    """Wrap an existing QMainWindow or QWidget inside Win7Window Aero chrome without modifying its class."""
+    win_title = title or widget.windowTitle() or "Windows 7"
+    sz = widget.size()
+    shell_size = (sz.width() + 16, sz.height() + 42) if (sz.width() > 0 and sz.height() > 0) else (480, 460)
+
+    shell = Win7Window(
+        title=win_title,
+        brand=brand,
+        size=shell_size,
+        resizable=resizable,
+        scrollable=scrollable,
+        aero_glass=aero_glass,
+    )
+
+    has_own_status = isinstance(widget, QMainWindow) and widget.findChild(QStatusBar) is not None
+    if show_status_bar is False or (show_status_bar is None and has_own_status):
+        shell.status_frame.hide()
+
+    widget.setWindowFlags(Qt.WindowType.Widget)
+    lay = QVBoxLayout(shell.body)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(0)
+    lay.addWidget(widget)
+    shell.wrapped = widget
+
+    widget.windowTitleChanged.connect(
+        lambda t: (shell.setWindowTitle(t), shell.title_bar.title_lbl.setText(t))
+    )
+    return shell
 
 
 def run(

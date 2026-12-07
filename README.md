@@ -57,6 +57,36 @@ if __name__ == "__main__":
     win7qt.run(MyTool)
 ~~~
 
+## Drop-In Usage on an Existing PySide6 App
+
+You don't need to rewrite an existing `QMainWindow` or `QWidget` to use `win7qt` — apply the theme and wrap your existing window. Removing these lines returns your app to stock Qt:
+
+~~~python
+THEME = "win7"  # "default" | "win7" (switch takes effect on restart)
+
+if THEME == "win7":
+    import win7qt  # Import ONLY the selected theme BEFORE PySide6
+
+import sys
+from PySide6.QtWidgets import QApplication
+from my_app import MainWindow  # Your untouched existing window
+
+app = QApplication(sys.argv)
+win = MainWindow()
+if THEME == "win7":
+    win7qt.apply_win7_theme(app)
+    win = win7qt.wrap(win)
+
+win.show()
+sys.exit(app.exec())
+~~~
+
+### Drop-In & Auto-Swapping Limitations
+- **Restart required:** Switching between `"default"`, `win7qt`, and `win98qt` requires restarting the app (platform/font-engine env vars are locked when `QApplication` starts; import only the chosen theme before `PySide6`).
+- **Existing custom QSS:** Hardcoded `setStyleSheet(...)` calls in your existing app override `win7qt` styles.
+- **Native dialogs:** Existing `QMessageBox`, `QInputDialog`, and `QFileDialog` calls still use the OS window frame unless replaced with `win7qt.info()` / `win7qt.Win7Dialog`.
+- **Custom canvases:** `QWebEngineView`, `matplotlib`, or custom `QPainter` widgets ignore Qt themes.
+
 For internals, design decisions, and full API details (for both humans and AI assistants), see [ARCHITECTURE.md](https://github.com/mirrored-lama/win7qt/blob/main/ARCHITECTURE.md).
 
 ## License

@@ -45,6 +45,10 @@ This document explains how `win7qt` works internally, why key Qt/Windows decisio
 - `win7qt.ask_text(parent, title, prompt, default="") -> str | None`
 - `win7qt.make_win7_icon(kind="app") -> QPixmap` (`"app"`, `"info"`, `"warning"`, `"error"`, `"question"`)
 
+### `win7qt.wrap(widget, *, title=None, brand="Win7 Aero", resizable=True, scrollable=False, aero_glass=True, show_status_bar=None) -> Win7Window`
+Wraps an existing `QMainWindow` or `QWidget` inside `Win7Window` Aero chrome without modifying its class (syncs `windowTitleChanged` and hides the shell's status bar automatically if the wrapped `QMainWindow` already has one). Call `win7qt.apply_win7_theme(app)` before `wrap()`.
+- **Limitations:** Theme switching requires restarting the app (import only the active theme before `PySide6`); existing custom `setStyleSheet()` rules override `win7qt`; existing `QMessageBox`/`QFileDialog` calls stay OS-native unless switched to `win7qt` dialog helpers.
+
 ### `win7qt.run(window_cls, *, pt=9, title_pt=9, font_family="Segoe UI", tab_extra_height=3, disable_combo_wheel=True, **window_kwargs)`
 Boots `QApplication`, applies the Windows 7 Aero theme, and launches `window_cls(**window_kwargs)`.
 
